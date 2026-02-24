@@ -23,7 +23,7 @@ contract VestingAirdropVault is Ownable, Pausable, EIP712 {
     error Vault__InvalidSignature();
     error Vault__NothingToClaim();
     error Vault__ZeroAddress();
-    error Vault__CannotRescueAirdropToken();
+    error Vault__ClaimPeriodActive(); Vault__CannotRescueAirdropToken();
     error Vault__InvalidVestingDuration();
     error Vault__InvalidStartTime();
 
@@ -31,6 +31,7 @@ contract VestingAirdropVault is Ownable, Pausable, EIP712 {
                             STATE VARIABLES
     //////////////////////////////////////////////////////////////*/
     IERC20 public immutable token;
+    uint256 public claimDeadline;
     bytes32 public immutable merkleRoot;
     uint public immutable TGE; // Token Generation Event timestamp
 
@@ -295,6 +296,19 @@ contract VestingAirdropVault is Ownable, Pausable, EIP712 {
     function unpause() external onlyOwner {
         _unpause();
     }
+    
+    function setClaimDeadline(uint256 _deadline) external onlyOwner {
+    claimDeadline = _deadline;
+}
+
+function sweepUnclaimedTokens(address to) external onlyOwner {
+    if (block.timestamp < claimDeadline) revert Vault__ClaimPeriodActive();
+    if (to == address(0)) revert Vault__ZeroAddress();
+    uint256 balance = token.balanceOf(address(this));
+    if (balance == 0) revert Vault__NothingToClaim();
+    token.safeTransfer(to, balance);
+    emit TokensRescued(address(token), balance);
+}
 
     function rescueTokens(
         IERC20 rescueToken,
