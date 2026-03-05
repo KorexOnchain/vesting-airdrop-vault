@@ -33,7 +33,7 @@ Professional smart contract for managing **token vesting and airdrops** with fle
 Clone the repository:
 
 ```bash
-git clone https://github.com/<your-username>/vesting-airdrop-vault.git
+git clone https://github.com/KorexOnchain/vesting-airdrop-vault.git
 cd vesting-airdrop-vault
 
 Build 
